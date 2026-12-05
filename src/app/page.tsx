@@ -86,55 +86,55 @@ export default async function HomePage() {
         </Section>
       )}
 
-      {(top.items.length > 0 || newest.items.length > 0) && (
+      {top.items.length > 0 && (
         <Section title="Top mahsulotlar" link={{ href: "/catalog", label: "Barchasi" }}>
-          <ProductRail products={top.items.length ? top.items : newest.items} label="Top mahsulotlar" />
+          <ProductRail products={top.items} label="Top mahsulotlar" />
         </Section>
       )}
 
-      {/* cameras: sold and installed by the shop, where its margin is */}
+      {/* cameras: sold and installed by the shop, where its margin is; one light block, the camera row inside */}
       <section id="cameras" className="wrap mt-14 lg:mt-20">
-        <div className="card grid overflow-hidden lg:grid-cols-[5fr_6fr]">
-          <div className="p-6 lg:p-10">
-            <h2 className="mt-2 text-2xl lg:text-[2rem]">Kamera tanlab, o'rnatib beramiz</h2>
-            <p className="mt-3 max-w-lg text-muted">Uy, do'kon va ofislar uchun: kamera, registrator va o'rnatish bir joyda.</p>
-            <ol className="relative mt-7 space-y-5 before:absolute before:top-4 before:bottom-4 before:left-[15px] before:w-px before:bg-line">
-              {CAMERA_STEPS.map((step, i) => (
-                <li key={step} className="relative flex items-start gap-4">
-                  <span className="display grid size-8 flex-none place-items-center rounded-full bg-ink text-sm text-teal ring-4 ring-white">{i + 1}</span>
-                  <span className="pt-1">{step}</span>
-                </li>
-              ))}
-            </ol>
-            <div className="mt-7 flex flex-wrap gap-3">
+        <div className="rounded-2xl bg-stage p-5 sm:p-8 lg:p-10">
+          <div className="flex flex-wrap items-end justify-between gap-5">
+            <div className="max-w-2xl">
+              <h2 className="text-2xl lg:text-[2rem]">Kamera tanlab, o'rnatib beramiz</h2>
+              <p className="mt-2 text-muted">Uy, do'kon va ofislar uchun: kamera, registrator va o'rnatish bir joyda.</p>
+            </div>
+            <div className="flex flex-wrap gap-3">
               <Link href={cameraGroup ? `/service/${cameraGroup.slug}#request` : "/service?type=camera#request"} className="btn btn-primary btn-lg">So'rov qoldirish</Link>
-              {settings.phone && <a href={telHref(settings.phone)} className="btn btn-outline btn-lg"><Phone className="size-4" aria-hidden /> Qo'ng'iroq</a>}
+              {settings.phone && <a href={telHref(settings.phone)} className="btn btn-outline btn-lg bg-white"><Phone className="size-4" aria-hidden /> Qo'ng'iroq</a>}
             </div>
           </div>
-          <div className="relative isolate flex flex-col justify-center overflow-hidden bg-ink p-6 text-white lg:p-10">
-            <div aria-hidden className="absolute -top-24 -right-24 -z-10 size-80 rounded-full bg-teal/20 blur-3xl" />
-            <Cctv aria-hidden className="absolute -right-10 -bottom-12 -z-10 size-72 text-white/[0.04]" strokeWidth={1} />
-            <p className="display mt-2 text-lg lg:text-xl">Kerakli turini tanlang</p>
-            <ul className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3">
-              {security.map(({ icon: Icon, label, category }) => (
-                <li key={label}>
-                  <Link href={`/catalog/${category!.slug}`} className="group flex h-full flex-col rounded-xl border border-white/10 bg-ink-soft/80 p-4 transition-colors hover:border-teal/60">
-                    <span className="grid size-11 place-items-center rounded-lg bg-teal/10 text-teal transition-colors group-hover:bg-teal group-hover:text-ink"><Icon className="size-6" strokeWidth={1.5} aria-hidden /></span>
-                    <span className="mt-4 block text-sm leading-tight font-semibold">{label}</span>
-                    <span className="mt-0.5 text-xs text-white/55">{category!.products} ta mahsulot</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
+          {/* the steps really are a sequence, so they are numbered */}
+          <ol className="mt-7 grid gap-4 sm:grid-cols-3 sm:gap-6">
+            {CAMERA_STEPS.map((step, i) => (
+              <li key={step} className="flex items-start gap-3">
+                <span className="display grid size-8 flex-none place-items-center rounded-full bg-ink text-sm text-teal">{i + 1}</span>
+                <span className="pt-1 text-sm sm:text-base">{step}</span>
+              </li>
+            ))}
+          </ol>
+          <ul className="-mx-5 mt-7 flex gap-2.5 overflow-x-auto px-5 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
+            {security.map(({ icon: Icon, label, category }) => (
+              <li key={label} className="flex-none">
+                <Link href={`/catalog/${category!.slug}`} className="flex min-h-11 items-center gap-2.5 rounded-full bg-white py-1.5 pr-4 pl-1.5 text-sm font-semibold ring-1 ring-line transition-colors hover:ring-ink">
+                  <span className="grid size-8 place-items-center rounded-full bg-ink text-teal"><Icon className="size-4" strokeWidth={1.75} aria-hidden /></span>
+                  {label} <span className="font-normal text-muted">{category!.products}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+          {cameras.items.length > 0 && (
+            <div className="mt-8">
+              <div className="mb-4 flex items-end justify-between gap-4">
+                <h3 className="text-lg font-bold lg:text-xl">IP kameralar</h3>
+                <Link href="/catalog/ip-kameralar" className="flex items-center gap-0.5 text-sm font-semibold whitespace-nowrap text-teal-deep hover:underline">Barchasi <ChevronRight className="size-4" aria-hidden /></Link>
+              </div>
+              <ProductRail products={cameras.items} label="IP kameralar" />
+            </div>
+          )}
         </div>
       </section>
-
-      {cameras.items.length > 0 && (
-        <Section title="IP kameralar" link={{ href: "/catalog/ip-kameralar", label: "Barchasi" }}>
-          <ProductRail products={cameras.items} label="IP kameralar" />
-        </Section>
-      )}
 
       <section id="pc" className="wrap mt-14 lg:mt-20">
         <div className="card grid overflow-hidden lg:grid-cols-[5fr_6fr]">
