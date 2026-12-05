@@ -42,7 +42,7 @@ export default async function HomePage() {
       {stores.length > 0 && <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(storesLd(stores, settings))} />}
       {/* hero: the shop's products passing on a live camera screen; the one bold element of the page */}
       <section className="band-dark">
-        <div className="wrap grid grid-cols-1 items-center gap-6 py-5 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-12 lg:py-12">
+        <div className="wrap grid grid-cols-1 items-center gap-6 py-5 lg:grid-cols-2 lg:gap-12 lg:py-8">
           <div className="order-last lg:order-first">
             <h1 className="display text-[1.75rem] leading-tight sm:text-4xl xl:text-5xl">Kamera, kompyuter va servis Marg'ilonda</h1>
             <p className="mt-3 text-white/70 lg:mt-4 lg:text-lg">Sotamiz, o'rnatamiz va ta'mirlaymiz.</p>

@@ -65,10 +65,10 @@ export function LiveHero({ products }: { products: ProductCard[] }) {
             <Link key={p.id} href={`/product/${p.slug}`} tabIndex={i === current ? undefined : -1}
               className="group block w-full flex-none snap-start">
               {/* the picture, framed by the camera's corner marks */}
-              <span className="relative block aspect-[4/3] bg-white sm:aspect-[16/10]">
+              <span className="relative block aspect-[4/3] bg-white sm:aspect-[16/10] lg:aspect-[21/9]">
                 {p.image && (
                   <Image src={p.image} alt="" fill priority={i === 0} loading={i === 0 ? undefined : "lazy"}
-                    sizes="(min-width: 1024px) 52vw, 100vw" className="object-contain p-8 sm:p-12" />
+                    sizes="(min-width: 1024px) 46vw, 100vw" className="object-contain p-8 sm:p-12 lg:p-6" />
                 )}
                 <span aria-hidden className="pointer-events-none absolute inset-4 sm:inset-6">
                   <span className="absolute top-0 left-0 size-6 border-t-2 border-l-2 border-ink" />
