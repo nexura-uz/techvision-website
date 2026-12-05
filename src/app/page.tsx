@@ -1,24 +1,17 @@
-import { BellRing, Cctv, ChevronDown, ChevronRight, CircuitBoard, Cpu, Fan, Gpu, HardDrive, MemoryStick, PcCase, Phone, ScanFace, Send, Server, Wifi, Zap } from "lucide-react";
+import { BellRing, Cctv, ChevronDown, ChevronRight, Phone, ScanFace, Server, Wifi, Wrench } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { BannerSlider } from "@/components/banner-slider";
 import { LiveHero } from "@/components/live-hero";
 import { NewsCards } from "@/components/news-cards";
 import { ProductRail } from "@/components/product-card";
-import { ServiceCards } from "@/components/service-cards";
+import { ICONS } from "@/components/service-cards";
 import { Section } from "@/components/section";
 import { StoreCards } from "@/components/store-cards";
 import { getBanners, getBrands, getCategories, getFaqs, getNews, getProducts, getServices, getSettings, getStores, mediaUrl } from "@/lib/api";
 import { telHref } from "@/lib/format";
 import { jsonLd, storesLd } from "@/lib/jsonld";
 
-// the "build me a PC" block: the parts, each opening its catalog section (by our category name; a list when staff use another name)
-const PARTS = [
-  { icon: Cpu, name: "Protsessorlar", label: "Protsessor" }, { icon: Gpu, name: "Videokartalar", label: "Videokarta" },
-  { icon: CircuitBoard, name: "Platalar", label: "Plata" }, { icon: MemoryStick, name: "Operativ xotira (RAM)", label: "Operativ xotira" },
-  { icon: HardDrive, name: "SSD va disklar", label: "SSD va disk" }, { icon: PcCase, name: "Korpuslar", label: "Korpus" },
-  { icon: Zap, name: ["Quvvat bloklari", "Blok pitaniya"], label: "Quvvat bloki" }, { icon: Fan, name: "Kulerlar va sovutish", label: "Sovutish" },
-];
 // the camera block: what the shop installs, each type opening its catalog section (by our category name)
 const SECURITY = [
   { icon: Cctv, name: "IP kameralar", label: "IP kameralar" }, { icon: Wifi, name: "Wi-Fi kameralar", label: "Wi-Fi kameralar" },
@@ -26,7 +19,6 @@ const SECURITY = [
   { icon: ScanFace, name: "Kirish nazorati", label: "Kirish nazorati" },
 ];
 const CAMERA_STEPS = ["Joyni aytasiz: uy, do'kon yoki ofis", "Usta nechta kamera kerakligini va narxini aytadi", "O'rnatamiz va telefondan ko'rishni sozlab beramiz"];
-const BUILD_STEPS = ["Byudjet va maqsadni aytasiz: o'yin, ofis, montaj yoki dizayn", "Usta qismlarni tanlab, narxini aytadi", "Yig'amiz va Windows o'rnatib beramiz"];
 
 export default async function HomePage() {
   const [settings, categories, brands, stores, fresh, top, newest, banners, news, faqs, services, cameras] = await Promise.all([
@@ -41,7 +33,6 @@ export default async function HomePage() {
   const hero = (top.items.length ? top.items : firsts.map((l) => l.items.find((p) => p.image)).filter((p) => p !== undefined))
     .filter((p) => p.image).slice(0, 8).map((p) => ({ ...p, image: mediaUrl(p.image!) })); // full URLs: the hero runs in the browser
   const withLogos = brands.filter((b) => b.products > 0);
-  const pcGroup = services.find((g) => g.icon === "cpu");
   const cameraGroup = services.find((g) => g.icon === "cctv");
   const security = SECURITY.map((t) => ({ ...t, category: categories.find((c) => c.name === t.name && c.products > 0) })).filter((t) => t.category);
 
@@ -136,72 +127,26 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section id="pc" className="wrap mt-14 lg:mt-20">
-        <div className="card grid overflow-hidden lg:grid-cols-[5fr_6fr]">
-          <div className="p-6 lg:p-10">
-            <h2 className="mt-2 text-2xl lg:text-[2rem]">Sizga mos kompyuterni yig'ib beramiz</h2>
-            <p className="mt-3 max-w-lg text-muted">O'yin, o'qish, ofis yoki montaj uchun: byudjetingizga qarab qismlarni usta tanlaydi.</p>
-            {/* the steps as a build timeline: numbered stops joined by one line */}
-            <ol className="relative mt-7 space-y-5 before:absolute before:top-4 before:bottom-4 before:left-[15px] before:w-px before:bg-line">
-              {BUILD_STEPS.map((step, i) => (
-                <li key={step} className="relative flex items-start gap-4">
-                  <span className="display grid size-8 flex-none place-items-center rounded-full bg-ink text-sm text-teal ring-4 ring-white">{i + 1}</span>
-                  <span className="pt-1">{step}</span>
-                </li>
-              ))}
-            </ol>
-            <div className="mt-7 flex flex-wrap gap-3">
-              <Link href={pcGroup ? `/service/${pcGroup.slug}#request` : "/service?type=pc_build#request"} className="btn btn-primary btn-lg">So'rov qoldirish</Link>
-              {settings.telegram_url && <a href={settings.telegram_url} target="_blank" rel="noreferrer" className="btn btn-outline btn-lg"><Send className="size-4" aria-hidden /> Telegramda yozish</a>}
-              {settings.phone && <a href={telHref(settings.phone)} className="btn btn-outline btn-lg"><Phone className="size-4" aria-hidden /> Qo'ng'iroq</a>}
-            </div>
-          </div>
-          {/* a "blueprint" side: faint grid, a teal glow and a big case outline behind the parts */}
-          <div className="relative isolate flex flex-col justify-center overflow-hidden bg-ink p-6 text-white lg:p-10">
-            <div aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(to_right,rgb(255_255_255/0.05)_1px,transparent_1px),linear-gradient(to_bottom,rgb(255_255_255/0.05)_1px,transparent_1px)] bg-[size:28px_28px]" />
-            <div aria-hidden className="absolute -top-24 -right-24 -z-10 size-80 rounded-full bg-teal/20 blur-3xl" />
-            <PcCase aria-hidden className="absolute -right-10 -bottom-12 -z-10 size-72 text-white/[0.04]" strokeWidth={1} />
-            <p className="display mt-2 text-lg lg:text-xl">Yoki qismlarni o'zingiz tanlang</p>
-            <ul className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
-              {PARTS.map(({ icon: Icon, name, label }) => {
-                const c = categories.find((x) => [name].flat().includes(x.name));
-                const body = (
-                  <>
-                    <span className="grid size-11 place-items-center rounded-lg bg-teal/10 text-teal transition-colors group-hover:bg-teal group-hover:text-ink">
-                      <Icon className="size-6" strokeWidth={1.5} aria-hidden />
-                    </span>
-                    <span className="mt-4 block text-sm leading-tight font-semibold">{label}</span>
-                    {c && c.products > 0 && <span className="mt-0.5 text-xs text-white/55">{c.products} ta mahsulot</span>}
-                  </>
-                );
-                return (
-                  <li key={label}>
-                    {c && c.products > 0
-                      ? <Link href={`/catalog/${c.slug}`} className="group flex h-full flex-col rounded-xl border border-white/10 bg-ink-soft/80 p-4 backdrop-blur-sm transition-colors hover:border-teal/60">{body}</Link>
-                      : <span className="flex h-full flex-col rounded-xl border border-white/10 bg-ink-soft/80 p-4 opacity-50">{body}</span>}
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
-        </div>
-      </section>
-
+      {/* services: one compact row of the service groups (repair, cameras, PC build, remote help...) */}
       {services.length > 0 && (
-        <section id="service" className="band-dark mt-14 py-12 lg:mt-20 lg:py-16">
-          <div className="wrap">
-            <div className="mb-6 flex flex-wrap items-end justify-between gap-4 lg:mb-8">
-              <div>
-                <h2 className="mt-2 max-w-2xl text-2xl lg:text-[2rem]">Kompyuter va noutbuk uchun barcha xizmatlar</h2>
-              </div>
-              <div className="flex flex-wrap gap-3">
-                <Link href="/service#request" className="btn btn-primary">So'rov qoldirish</Link>
-                {settings.telegram_url && <a href={settings.telegram_url} target="_blank" rel="noreferrer" className="btn btn-ghost-dark"><Send className="size-4" aria-hidden /> Telegram</a>}
-              </div>
-            </div>
-            <ServiceCards groups={services} dark />
-          </div>
-        </section>
+        <Section title="Servis va ta'mir" link={{ href: "/service", label: "Barcha xizmatlar" }}>
+          <ul className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:px-0 lg:grid lg:grid-cols-5 lg:gap-4 lg:overflow-visible lg:pb-0">
+            {services.map((g) => {
+              const Icon = ICONS[g.icon] ?? Wrench;
+              return (
+                <li key={g.id} className="w-40 flex-none snap-start lg:w-auto">
+                  <Link href={`/service/${g.slug}`} className="card card-link flex h-full flex-col gap-3 p-4 lg:flex-row lg:items-center">
+                    <span className="grid size-10 flex-none place-items-center rounded-full bg-ink text-teal"><Icon className="size-5" strokeWidth={1.75} aria-hidden /></span>
+                    <span className="leading-tight">
+                      <span className="block text-sm font-semibold">{g.name}</span>
+                      <span className="mt-0.5 block text-xs text-muted">{g.services.length} ta xizmat</span>
+                    </span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </Section>
       )}
 
       {(fresh.items.length > 0 || newest.items.length > 0) && (
