@@ -77,12 +77,6 @@ export default async function HomePage() {
         </Section>
       )}
 
-      {top.items.length > 0 && (
-        <Section title="Top mahsulotlar" link={{ href: "/catalog", label: "Barchasi" }}>
-          <ProductRail products={top.items} label="Top mahsulotlar" />
-        </Section>
-      )}
-
       {/* cameras: sold and installed by the shop, where its margin is; one light block, the camera row inside */}
       <section id="cameras" className="wrap mt-14 lg:mt-20">
         <div className="rounded-2xl bg-stage p-5 sm:p-8 lg:p-10">
