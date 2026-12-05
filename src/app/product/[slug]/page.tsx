@@ -1,4 +1,4 @@
-import { ChevronDown, MapPin, Phone, Send, ShieldCheck, Truck, Wrench } from "lucide-react";
+import { ChevronDown, Hammer, MapPin, Phone, Send, ShieldCheck, Truck, Wrench } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -10,7 +10,7 @@ import { QuickOrder } from "@/components/quick-order";
 import { ReviewsSample } from "@/components/reviews-sample";
 import { ProductRail, STOCK } from "@/components/product-card";
 import { Section } from "@/components/section";
-import { getProduct, getSettings, getStores, mediaUrl } from "@/lib/api";
+import { getProduct, getServices, getSettings, getStores, mediaUrl } from "@/lib/api";
 import { formatPhone, mapHref, som, telHref, town } from "@/lib/format";
 import { jsonLd, productLd } from "@/lib/jsonld";
 
@@ -34,7 +34,10 @@ function youtubeId(url: string) {
 }
 
 export default async function ProductPage({ params }: Props) {
-  const [p, settings, stores] = await Promise.all([getProduct((await params).slug), getSettings(), getStores()]);
+  const [p, settings, stores, services] = await Promise.all([getProduct((await params).slug), getSettings(), getStores(), getServices()]);
+  // cameras, recorders, intercoms and access control are installed by the shop: offer it on their pages (by the top category's slug)
+  const cameraGroup = services.find((g) => g.icon === "cctv");
+  const installs = cameraGroup && ["kuzatuv-kameralari", "domofon-va-kirish-nazorati"].includes((p.parent_category ?? p.category)?.slug ?? "");
   const stock = STOCK[p.stock_status];
   const discount = p.price_som && p.old_price_som ? Math.round((1 - p.price_som / p.old_price_som) * 100) : 0;
   const video = youtubeId(p.video_url);
@@ -94,6 +97,12 @@ export default async function ProductPage({ params }: Props) {
                 {settings.phone && <a href={telHref(settings.phone)} className="flex items-center gap-2 hover:underline"><Phone className="size-4" aria-hidden /> {formatPhone(settings.phone)}</a>}
                 {settings.telegram_url && <a href={settings.telegram_url} target="_blank" rel="noreferrer" className="flex items-center gap-2 hover:underline"><Send className="size-4" aria-hidden /> Telegramda so'rash</a>}
               </div>
+              {installs && (
+                <p className="mt-3 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-sm">
+                  <Hammer className="size-4 flex-none" aria-hidden /> <b>O'rnatib beramiz:</b> uy, do'kon, ofis
+                  <Link href={`/service/${cameraGroup.slug}?mahsulot=${encodeURIComponent(p.name)}#request`} className="ml-1 font-semibold underline decoration-line underline-offset-4 hover:decoration-ink">So'rov qoldirish ›</Link>
+                </p>
+              )}
               {/* where to come and see it: each town opens directions */}
               {stores.length > 0 && (
                 <p className="mt-3 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-sm">

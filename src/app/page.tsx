@@ -1,4 +1,4 @@
-import { ArrowRight, ChevronDown, ChevronRight, CircuitBoard, Cpu, Fan, Gpu, HardDrive, MemoryStick, PcCase, Phone, Send, Wrench, Zap } from "lucide-react";
+import { ArrowRight, BellRing, Cctv, ChevronDown, ChevronRight, CircuitBoard, Cpu, Fan, Gpu, HardDrive, MemoryStick, PcCase, Phone, ScanFace, Send, Server, Wifi, Wrench, Zap } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { BannerSlider } from "@/components/banner-slider";
@@ -18,6 +18,13 @@ const PARTS = [
   { icon: HardDrive, name: "SSD va disklar", label: "SSD va disk" }, { icon: PcCase, name: "Korpuslar", label: "Korpus" },
   { icon: Zap, name: ["Quvvat bloklari", "Blok pitaniya"], label: "Quvvat bloki" }, { icon: Fan, name: "Kulerlar va sovutish", label: "Sovutish" },
 ];
+// the camera block: what the shop installs, each type opening its catalog section (by our category name)
+const SECURITY = [
+  { icon: Cctv, name: "IP kameralar", label: "IP kameralar" }, { icon: Wifi, name: "Wi-Fi kameralar", label: "Wi-Fi kameralar" },
+  { icon: Server, name: "Videoregistratorlar", label: "Registratorlar" }, { icon: BellRing, name: "Domofonlar", label: "Domofonlar" },
+  { icon: ScanFace, name: "Kirish nazorati", label: "Kirish nazorati" },
+];
+const CAMERA_STEPS = ["Joyni aytasiz: uy, do'kon yoki ofis", "Usta nechta kamera kerakligini va narxini aytadi", "O'rnatamiz va telefondan ko'rishni sozlab beramiz"];
 const BUILD_STEPS = ["Byudjet va maqsadni aytasiz: o'yin, ofis, montaj yoki dizayn", "Usta qismlarni tanlab, narxini aytadi", "Yig'amiz va Windows o'rnatib beramiz"];
 
 /** The hero's right column: the service groups that carry the shop's margin, always in view. */
@@ -41,15 +48,17 @@ function HeroTile({ group }: { group: ServiceGroup }) {
 }
 
 export default async function HomePage() {
-  const [settings, categories, brands, stores, fresh, top, newest, banners, news, faqs, services] = await Promise.all([
+  const [settings, categories, brands, stores, fresh, top, newest, banners, news, faqs, services, cameras] = await Promise.all([
     getSettings(), getCategories(), getBrands(), getStores(),
     getProducts("is_new=true&page_size=16"), getProducts("is_featured=true&page_size=16"), getProducts("sort=new&page_size=16"),
-    getBanners(), getNews(), getFaqs(), getServices(),
+    getBanners(), getNews(), getFaqs(), getServices(), getProducts("category=ip-kameralar&page_size=16"),
   ]);
   const tops = categories.filter((c) => c.parent_id === null && c.products > 0);
   const tiles = ["wrench", "cctv"].map((icon) => services.find((g) => g.icon === icon)).filter((g) => g !== undefined);
   const withLogos = brands.filter((b) => b.products > 0);
   const pcGroup = services.find((g) => g.icon === "cpu");
+  const cameraGroup = services.find((g) => g.icon === "cctv");
+  const security = SECURITY.map((t) => ({ ...t, category: categories.find((c) => c.name === t.name && c.products > 0) })).filter((t) => t.category);
 
   return (
     <>
@@ -91,6 +100,52 @@ export default async function HomePage() {
               </li>
             ))}
           </ul>
+        </Section>
+      )}
+
+      {/* cameras: sold and installed by the shop, where its margin is */}
+      <section id="cameras" className="wrap mt-14 lg:mt-20">
+        <div className="card grid overflow-hidden lg:grid-cols-[5fr_6fr]">
+          <div className="p-6 lg:p-10">
+            <p className="eyebrow">Kuzatuv kameralari</p>
+            <h2 className="mt-2 text-2xl lg:text-[2rem]">Kamera tanlab, o'rnatib beramiz</h2>
+            <p className="mt-3 max-w-lg text-muted">Uy, do'kon va ofislar uchun: kamera, registrator va o'rnatish bir joyda.</p>
+            <ol className="relative mt-7 space-y-5 before:absolute before:top-4 before:bottom-4 before:left-[15px] before:w-px before:bg-line">
+              {CAMERA_STEPS.map((step, i) => (
+                <li key={step} className="relative flex items-start gap-4">
+                  <span className="display grid size-8 flex-none place-items-center rounded-full bg-ink text-sm text-teal ring-4 ring-white">{i + 1}</span>
+                  <span className="pt-1">{step}</span>
+                </li>
+              ))}
+            </ol>
+            <div className="mt-7 flex flex-wrap gap-3">
+              <Link href={cameraGroup ? `/service/${cameraGroup.slug}#request` : "/service?type=camera#request"} className="btn btn-primary btn-lg">So'rov qoldirish</Link>
+              {settings.phone && <a href={telHref(settings.phone)} className="btn btn-outline btn-lg"><Phone className="size-4" aria-hidden /> Qo'ng'iroq</a>}
+            </div>
+          </div>
+          <div className="relative isolate flex flex-col justify-center overflow-hidden bg-ink p-6 text-white lg:p-10">
+            <div aria-hidden className="absolute -top-24 -right-24 -z-10 size-80 rounded-full bg-teal/20 blur-3xl" />
+            <Cctv aria-hidden className="absolute -right-10 -bottom-12 -z-10 size-72 text-white/[0.04]" strokeWidth={1} />
+            <p className="eyebrow">Katalog</p>
+            <p className="display mt-2 text-lg lg:text-xl">Kerakli turini tanlang</p>
+            <ul className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3">
+              {security.map(({ icon: Icon, label, category }) => (
+                <li key={label}>
+                  <Link href={`/catalog/${category!.slug}`} className="group flex h-full flex-col rounded-xl border border-white/10 bg-ink-soft/80 p-4 transition-colors hover:border-teal/60">
+                    <span className="grid size-11 place-items-center rounded-lg bg-teal/10 text-teal transition-colors group-hover:bg-teal group-hover:text-ink"><Icon className="size-6" strokeWidth={1.5} aria-hidden /></span>
+                    <span className="mt-4 block text-sm leading-tight font-semibold">{label}</span>
+                    <span className="mt-0.5 text-xs text-white/55">{category!.products} ta mahsulot</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      {cameras.items.length > 0 && (
+        <Section title="IP kameralar" eyebrow="Kameralar" link={{ href: "/catalog/ip-kameralar", label: "Barchasi" }}>
+          <ProductRail products={cameras.items} label="IP kameralar" />
         </Section>
       )}
 

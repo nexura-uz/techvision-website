@@ -9,10 +9,10 @@ import { requestType } from "./service-cards";
 
 /** A service group's page: its services are ONE list that is tapped to choose (a tick, the warranty and the note on
  *  each), and beside it the request: what was chosen, name, phone, send. Nothing is listed twice (owner, 2026-11-18). */
-export function GroupRequest({ group, phone }: { group: ServiceGroup; phone?: { href: string; label: string } }) {
+export function GroupRequest({ group, phone, product }: { group: ServiceGroup; phone?: { href: string; label: string }; product?: string }) {
   const [state, action] = useActionState<FormState, FormData>(sendRequest, {});
   const [picked, setPicked] = useState<string[]>([]);
-  const [note, setNote] = useState(false);
+  const [note, setNote] = useState(Boolean(product)); // a product page sends its name: the note starts with it
   const bad = (field: string) => state.fields?.includes(field);
   const toggle = (name: string) => setPicked((old) => (old.includes(name) ? old.filter((x) => x !== name) : [...old, name]));
 
@@ -70,7 +70,7 @@ export function GroupRequest({ group, phone }: { group: ServiceGroup; phone?: { 
               </Field>
               {note ? (
                 <Field label="Izoh (ixtiyoriy)">
-                  <textarea name="note" maxLength={1500} rows={3} autoFocus placeholder="Masalan: noutbuk yoqilmayapti" className="field" />
+                  <textarea name="note" maxLength={1500} rows={3} autoFocus={!product} defaultValue={product ? `Mahsulot: ${product}` : undefined} placeholder="Masalan: noutbuk yoqilmayapti" className="field" />
                 </Field>
               ) : (
                 <button type="button" onClick={() => setNote(true)} className="flex w-fit items-center gap-1.5 text-sm font-semibold underline-offset-4 hover:underline"><Plus className="size-4" aria-hidden /> Izoh qo'shish</button>

@@ -9,7 +9,7 @@ import { Text } from "@/components/text";
 import { getServiceGroup, getServices, getSettings, mediaUrl } from "@/lib/api";
 import { formatPhone, telHref } from "@/lib/format";
 
-type Props = { params: Promise<{ slug: string }> };
+type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ mahsulot?: string | string[] }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const g = await getServiceGroup((await params).slug);
@@ -21,7 +21,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-export default async function ServiceGroupPage({ params }: Props) {
+export default async function ServiceGroupPage({ params, searchParams }: Props) {
+  const product = [(await searchParams).mahsulot].flat()[0]?.slice(0, 255); // from a product page's "O'rnatib beramiz"
   const [g, all, settings] = await Promise.all([getServiceGroup((await params).slug), getServices(), getSettings()]);
   const Icon = ICONS[g.icon] ?? ICONS.wrench;
   return (
@@ -62,7 +63,7 @@ export default async function ServiceGroupPage({ params }: Props) {
           )}
           {g.icon === "remote" && <div className="mt-6"><RemoteSteps /></div>}
           <div id="request" className="mt-6 scroll-mt-28">
-            <GroupRequest group={g} phone={settings.phone ? { href: telHref(settings.phone), label: formatPhone(settings.phone) } : undefined} />
+            <GroupRequest group={g} product={product} phone={settings.phone ? { href: telHref(settings.phone), label: formatPhone(settings.phone) } : undefined} />
           </div>
           {g.description && <div className="mt-10"><Text>{g.description}</Text></div>}
         </div>
