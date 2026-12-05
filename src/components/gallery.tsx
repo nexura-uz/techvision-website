@@ -35,7 +35,8 @@ export function Gallery({ urls, name }: { urls: string[]; name: string }) {
   const arrow = "absolute top-1/2 flex size-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 shadow ring-1 ring-line hover:bg-white";
 
   return (
-    <div className="lg:grid lg:grid-cols-[5rem_1fr] lg:gap-4">
+    // the thumbnail column only with several photos: with one, the photo would sit in the 5rem column (2026-12-05)
+    <div className={many ? "lg:grid lg:grid-cols-[5rem_1fr] lg:gap-4" : ""}>
       {many && (
         // at most 6 thumbnails, so none is cut off; with more photos the 6th shows "+N" and opens the full-screen view
         <div className="hidden flex-col gap-2 lg:flex">
