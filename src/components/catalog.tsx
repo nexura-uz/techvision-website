@@ -80,7 +80,7 @@ export async function Catalog({ searchParams, category, sections, path }: {
     ...brands.map((b) => ({ label: brandList.find((x) => x.slug === b)?.name ?? b, href: href({ key: "brand", value: b }) })),
     ...(priceMin ? [{ label: `${som(Number(priceMin))} dan`, href: href({ key: "price_min" }) }] : []),
     ...(priceMax ? [{ label: `${som(Number(priceMax))} gacha`, href: href({ key: "price_max" }) }] : []),
-    ...(inStock ? [{ label: "Sotuvda bor", href: href({ key: "in_stock" }) }] : []),
+    ...(inStock ? [{ label: "Buyurtma berish mumkin", href: href({ key: "in_stock" }) }] : []),
   ];
   // another section keeps the visitor's brands, price and stock choices
   const keep = (target: string) => {
@@ -165,7 +165,7 @@ export async function Catalog({ searchParams, category, sections, path }: {
                 <legend className="float-left mb-2.5 w-full text-sm font-bold">Mavjudligi</legend>
                 <label className="clear-both flex min-h-10 cursor-pointer items-center gap-2.5 text-sm">
                   <input type="checkbox" name="in_stock" value="1" defaultChecked={inStock} className="size-[1.125rem] accent-teal-deep" />
-                  Faqat sotuvda borlari
+                  Buyurtma berish mumkin
                 </label>
               </fieldset>
               <div className="sticky bottom-0 -mx-4 grid gap-2 border-t border-line bg-white p-4 lg:static lg:mx-0 lg:border-0 lg:p-0 lg:pt-5">

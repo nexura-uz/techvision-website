@@ -9,7 +9,8 @@ import { Rail } from "./rail";
 
 export const STOCK: Record<StockStatus, { label: string; className: string; dot: string }> = {
   in_stock: { label: "Sotuvda bor", className: "text-teal-deep", dot: "bg-teal" },
-  to_order: { label: "Sotuvda bor", className: "text-teal-deep", dot: "bg-teal" }, // the API already shows to_order as in_stock; never say "to order"
+  // bought after the order: honest, and says nothing about where from (owner, 2026-12-05)
+  to_order: { label: "Mavjudligini aniqlashtiramiz", className: "text-muted", dot: "bg-amber-500" },
   on_the_way: { label: "Yo'lda", className: "text-amber-700", dot: "bg-amber-500" },
   none: { label: "Hozir sotuvda yo'q", className: "text-muted", dot: "bg-muted" },
 };
