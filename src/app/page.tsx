@@ -1,13 +1,14 @@
-import { ArrowRight, BellRing, Cctv, ChevronDown, ChevronRight, CircuitBoard, Cpu, Fan, Gpu, HardDrive, MemoryStick, PcCase, Phone, ScanFace, Send, Server, Wifi, Wrench, Zap } from "lucide-react";
+import { BellRing, Cctv, ChevronDown, ChevronRight, CircuitBoard, Cpu, Fan, Gpu, HardDrive, MemoryStick, PcCase, Phone, ScanFace, Send, Server, Wifi, Zap } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { BannerSlider } from "@/components/banner-slider";
+import { LiveHero } from "@/components/live-hero";
 import { NewsCards } from "@/components/news-cards";
 import { ProductRail } from "@/components/product-card";
-import { ICONS, ServiceCards } from "@/components/service-cards";
+import { ServiceCards } from "@/components/service-cards";
 import { Section } from "@/components/section";
 import { StoreCards } from "@/components/store-cards";
-import { type ServiceGroup, getBanners, getBrands, getCategories, getFaqs, getNews, getProducts, getServices, getSettings, getStores, mediaUrl } from "@/lib/api";
+import { getBanners, getBrands, getCategories, getFaqs, getNews, getProducts, getServices, getSettings, getStores, mediaUrl } from "@/lib/api";
 import { telHref } from "@/lib/format";
 import { jsonLd, storesLd } from "@/lib/jsonld";
 
@@ -27,26 +28,6 @@ const SECURITY = [
 const CAMERA_STEPS = ["Joyni aytasiz: uy, do'kon yoki ofis", "Usta nechta kamera kerakligini va narxini aytadi", "O'rnatamiz va telefondan ko'rishni sozlab beramiz"];
 const BUILD_STEPS = ["Byudjet va maqsadni aytasiz: o'yin, ofis, montaj yoki dizayn", "Usta qismlarni tanlab, narxini aytadi", "Yig'amiz va Windows o'rnatib beramiz"];
 
-/** The hero's right column: the service groups that carry the shop's margin, always in view. */
-function HeroTile({ group }: { group: ServiceGroup }) {
-  const Icon = ICONS[group.icon] ?? Wrench;
-  return (
-    <Link href={`/service/${group.slug}`} className="group band-dark relative flex min-h-36 flex-1 flex-col justify-end overflow-hidden rounded-xl p-5 lg:p-6">
-      {group.image ? (
-        <Image src={mediaUrl(group.image)} alt="" fill sizes="(min-width: 1024px) 30vw, 50vw" className="object-cover opacity-45 transition-transform duration-500 motion-safe:group-hover:scale-105" />
-      ) : (
-        <Icon className="absolute top-5 right-5 size-16 text-teal/25 lg:size-20" aria-hidden />
-      )}
-      <span className="relative">
-        <span className="eyebrow">Servis</span>
-        <span className="display mt-1.5 block text-lg lg:text-xl">{group.name}</span>
-        <span className="mt-1 hidden text-sm text-white/65 sm:block">{group.summary}</span>
-        <span className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-teal">Batafsil <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden /></span>
-      </span>
-    </Link>
-  );
-}
-
 export default async function HomePage() {
   const [settings, categories, brands, stores, fresh, top, newest, banners, news, faqs, services, cameras] = await Promise.all([
     getSettings(), getCategories(), getBrands(), getStores(),
@@ -54,7 +35,11 @@ export default async function HomePage() {
     getBanners(), getNews(), getFaqs(), getServices(), getProducts("category=ip-kameralar&page_size=16"),
   ]);
   const tops = categories.filter((c) => c.parent_id === null && c.products > 0);
-  const tiles = ["wrench", "cctv"].map((icon) => services.find((g) => g.icon === icon)).filter((g) => g !== undefined);
+  // the hero shows the products marked Top; without any, each top category's priciest photographed product (in the
+  // admin's order): a showcase across the catalog, not eight recorders in a row; for cameras, a camera, not a recorder
+  const firsts = top.items.length ? [] : await Promise.all(tops.slice(0, 8).map((c) => getProducts(`category=${c.slug === "kuzatuv-kameralari" ? "ip-kameralar" : c.slug}&sort=expensive&page_size=4`)));
+  const hero = (top.items.length ? top.items : firsts.map((l) => l.items.find((p) => p.image)).filter((p) => p !== undefined))
+    .filter((p) => p.image).slice(0, 8).map((p) => ({ ...p, image: mediaUrl(p.image!) })); // full URLs: the hero runs in the browser
   const withLogos = brands.filter((b) => b.products > 0);
   const pcGroup = services.find((g) => g.icon === "cpu");
   const cameraGroup = services.find((g) => g.icon === "cctv");
@@ -64,24 +49,21 @@ export default async function HomePage() {
     <>
       {/* the stores are not shown here (owner: visitors come to buy), but search engines still get them */}
       {stores.length > 0 && <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(storesLd(stores, settings))} />}
-      <h1 className="sr-only">Noutbuk, kompyuter va kuzatuv kameralari Marg'ilonda</h1>
-
-      {/* hero: banners on the left, the two service tiles on the right (phones: the tiles go under the slider) */}
-      <section className="wrap mt-4 grid gap-3 lg:mt-6 lg:grid-cols-[2fr_1fr] lg:gap-4">
-        {banners.length > 0 ? (
-          <BannerSlider banners={banners} />
-        ) : (
-          <div className="band-dark flex flex-col justify-center rounded-xl p-6 lg:p-12">
-            <p className="eyebrow">TECHVISION</p>
-            <p className="display mt-3 max-w-xl text-2xl lg:text-4xl">Noutbuk, kompyuter va kuzatuv kameralari Marg'ilonda</p>
-            <div className="mt-6 flex flex-wrap gap-3">
-              <Link href="/catalog" className="btn btn-primary btn-lg">Katalogni ko'rish</Link>
-              <Link href="/service" className="btn btn-ghost-dark btn-lg">Servis</Link>
+      {/* hero: the shop's products passing on a live camera screen; the one bold element of the page */}
+      <section className="band-dark">
+        <div className="wrap grid grid-cols-1 items-center gap-6 py-5 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-12 lg:py-12">
+          <div className="order-last lg:order-first">
+            <h1 className="display text-[1.75rem] leading-tight sm:text-4xl xl:text-5xl">Kamera, kompyuter va servis Marg'ilonda</h1>
+            <p className="mt-3 text-white/70 lg:mt-4 lg:text-lg">Sotamiz, o'rnatamiz va ta'mirlaymiz.</p>
+            <div className="mt-5 flex flex-wrap gap-3 lg:mt-8">
+              <Link href="/catalog" className="btn btn-primary btn-lg">Katalog</Link>
+              <Link href={cameraGroup ? `/service/${cameraGroup.slug}` : "/service"} className="btn btn-ghost-dark btn-lg">Kamera o'rnatish</Link>
             </div>
           </div>
-        )}
-        {tiles.length > 0 && <div className="grid grid-cols-2 gap-3 lg:flex lg:flex-col lg:gap-4">{tiles.map((g) => <HeroTile key={g.id} group={g} />)}</div>}
+          <LiveHero products={hero} />
+        </div>
       </section>
+      {banners.length > 0 && <section className="wrap mt-6"><BannerSlider banners={banners} /></section>}
 
       {tops.length > 0 && (
         <Section title="Kategoriyalar" eyebrow="Katalog" link={{ href: "/catalog", label: "Butun katalog" }}>

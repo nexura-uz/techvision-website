@@ -228,3 +228,8 @@ html[data-loading] [data-results] {
   pointer-events: none;
   transition: opacity 150ms;
 }
+
+/* the hero's REC dot blinks like a recorder's; still for visitors who turn motion off */
+@keyframes rec-blink { 50% { opacity: 0.15; } }
+.rec-dot { animation: rec-blink 1.2s steps(1, end) infinite; }
+@media (prefers-reduced-motion: reduce) { .rec-dot { animation: none; } }
