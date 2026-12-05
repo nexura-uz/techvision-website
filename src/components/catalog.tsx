@@ -1,7 +1,7 @@
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import Form from "next/form";
 import Link from "next/link";
-import { type Category, getBrands, getProducts } from "@/lib/api";
+import { type Category, getBrands, getFilters, getProducts } from "@/lib/api";
 import { som } from "@/lib/format";
 import { AutoSubmit } from "./auto-submit";
 import { FilterSheet } from "./filter-sheet";
@@ -49,6 +49,7 @@ export async function Catalog({ searchParams, category, sections, path }: {
   const priceMin = digits(one(searchParams.price_min));
   const priceMax = digits(one(searchParams.price_max));
   const inStock = one(searchParams.in_stock) === "1";
+  const specs = all(searchParams.spec).filter((s) => s.includes(":")).slice(0, 30); // "Ruxsat:4 Mp"
   const sort = SORTS.some(([key]) => key === one(searchParams.sort)) ? one(searchParams.sort) : "new";
   const page = Math.max(Number(one(searchParams.page)) || 1, 1);
 
@@ -60,7 +61,12 @@ export async function Catalog({ searchParams, category, sections, path }: {
   if (priceMin) query.set("price_min", priceMin);
   if (priceMax) query.set("price_max", priceMax);
   if (inStock) query.set("in_stock", "true");
-  const [list, brandList] = await Promise.all([getProducts(query.toString()), getBrands(category?.slug)]);
+  specs.forEach((s) => query.append("spec", s));
+  const [list, brandList, specFilters] = await Promise.all([getProducts(query.toString()), getBrands(category?.slug), category ? getFilters(category.slug) : []]);
+  // a spec with one value ("Mikrofon: Bor") is a yes/no feature: they share one "Imkoniyatlar" section
+  const features = specFilters.filter((f) => f.values.length === 1);
+  const choices = specFilters.filter((f) => f.values.length > 1);
+  const specLabel = (s: string) => { const [name, value] = s.split(/:(.*)/); return features.some((f) => f.name === name) ? name : `${name}: ${value}`; };
   const shownBrands = brandList.filter((b) => b.products > 0 || brands.includes(b.slug));
 
   // the current address without one value (for the chips' ×) or with another page
@@ -81,11 +87,12 @@ export async function Catalog({ searchParams, category, sections, path }: {
     ...(priceMin ? [{ label: `${som(Number(priceMin))} dan`, href: href({ key: "price_min" }) }] : []),
     ...(priceMax ? [{ label: `${som(Number(priceMax))} gacha`, href: href({ key: "price_max" }) }] : []),
     ...(inStock ? [{ label: "Buyurtma berish mumkin", href: href({ key: "in_stock" }) }] : []),
+    ...specs.map((s) => ({ label: specLabel(s), href: href({ key: "spec", value: s }) })),
   ];
-  // another section keeps the visitor's brands, price and stock choices
+  // another section keeps the visitor's brands, price and stock choices; spec choices belong to this section only
   const keep = (target: string) => {
     const params = new URLSearchParams();
-    for (const [key, value] of Object.entries(searchParams)) if (key !== "page") all(value).forEach((v) => params.append(key, v));
+    for (const [key, value] of Object.entries(searchParams)) if (key !== "page" && key !== "spec") all(value).forEach((v) => params.append(key, v));
     return params.size ? `${target}?${params}` : target;
   };
   const sectionLinks = [
@@ -156,6 +163,34 @@ export async function Catalog({ searchParams, category, sections, path }: {
                         <input type="checkbox" name="brand" value={b.slug} defaultChecked={brands.includes(b.slug)} className="size-[1.125rem] accent-teal-deep" />
                         <span className="flex-1">{b.name}</span>
                         <span className="text-xs text-muted">{b.products}</span>
+                      </label>
+                    ))}
+                  </div>
+                </fieldset>
+              )}
+              {choices.map((f) => (
+                <fieldset key={f.name} className="border-b border-line py-5 first:pt-0">
+                  <legend className="float-left mb-2.5 w-full text-sm font-bold">{f.name}</legend>
+                  <div className="clear-both grid max-h-80 overflow-y-auto">
+                    {f.values.map((v) => (
+                      <label key={v.value} className="flex min-h-10 cursor-pointer items-center gap-2.5 rounded-md text-sm hover:bg-stage lg:px-1">
+                        <input type="checkbox" name="spec" value={`${f.name}:${v.value}`} defaultChecked={specs.includes(`${f.name}:${v.value}`)} className="size-[1.125rem] accent-teal-deep" />
+                        <span className="flex-1">{v.value}</span>
+                        <span className="text-xs text-muted">{v.products}</span>
+                      </label>
+                    ))}
+                  </div>
+                </fieldset>
+              ))}
+              {features.length > 0 && (
+                <fieldset className="border-b border-line py-5 first:pt-0">
+                  <legend className="float-left mb-2.5 w-full text-sm font-bold">Imkoniyatlar</legend>
+                  <div className="clear-both grid">
+                    {features.map((f) => (
+                      <label key={f.name} className="flex min-h-10 cursor-pointer items-center gap-2.5 rounded-md text-sm hover:bg-stage lg:px-1">
+                        <input type="checkbox" name="spec" value={`${f.name}:${f.values[0].value}`} defaultChecked={specs.includes(`${f.name}:${f.values[0].value}`)} className="size-[1.125rem] accent-teal-deep" />
+                        <span className="flex-1">{f.name}</span>
+                        <span className="text-xs text-muted">{f.values[0].products}</span>
                       </label>
                     ))}
                   </div>
