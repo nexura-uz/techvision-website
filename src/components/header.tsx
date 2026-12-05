@@ -1,4 +1,4 @@
-import { Phone, ShoppingCart } from "lucide-react";
+import { MapPin, Phone, ShoppingCart } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { type Category, type Settings, mediaUrl } from "@/lib/api";
@@ -9,6 +9,7 @@ import { MobileMenu } from "./mobile-menu";
 import { SearchBox } from "./search-box";
 
 const PAGES = [
+  { href: "/contact#stores", label: "Do'konlar", pin: true },
   { href: "/service", label: "Servis" },
   { href: "/news", label: "Yangiliklar" },
   { href: "/contact", label: "Aloqa" },
@@ -54,7 +55,7 @@ export function Header({ settings, categories, cartCount }: { settings: Settings
           ))}
           <span className="mx-2 h-5 w-px flex-none bg-white/15" aria-hidden />
           {PAGES.map((p) => (
-            <Link key={p.href} href={p.href} className="flex h-8 flex-none items-center rounded-md px-3 font-medium whitespace-nowrap text-white hover:bg-white/10">{p.label}</Link>
+            <Link key={p.href} href={p.href} className="flex h-8 flex-none items-center gap-1.5 rounded-md px-3 font-medium whitespace-nowrap text-white hover:bg-white/10">{"pin" in p && <MapPin className="size-4 text-teal" aria-hidden />}{p.label}</Link>
           ))}
         </div>
       </nav>

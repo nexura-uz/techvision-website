@@ -1,4 +1,4 @@
-import { ChevronDown, Phone, Send, ShieldCheck, Truck, Wrench } from "lucide-react";
+import { ChevronDown, MapPin, Phone, Send, ShieldCheck, Truck, Wrench } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -10,8 +10,8 @@ import { QuickOrder } from "@/components/quick-order";
 import { ReviewsSample } from "@/components/reviews-sample";
 import { ProductRail, STOCK } from "@/components/product-card";
 import { Section } from "@/components/section";
-import { getProduct, getSettings, mediaUrl } from "@/lib/api";
-import { formatPhone, som, telHref } from "@/lib/format";
+import { getProduct, getSettings, getStores, mediaUrl } from "@/lib/api";
+import { formatPhone, mapHref, som, telHref, town } from "@/lib/format";
 import { jsonLd, productLd } from "@/lib/jsonld";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -34,7 +34,7 @@ function youtubeId(url: string) {
 }
 
 export default async function ProductPage({ params }: Props) {
-  const [p, settings] = await Promise.all([getProduct((await params).slug), getSettings()]);
+  const [p, settings, stores] = await Promise.all([getProduct((await params).slug), getSettings(), getStores()]);
   const stock = STOCK[p.stock_status];
   const discount = p.price_som && p.old_price_som ? Math.round((1 - p.price_som / p.old_price_som) * 100) : 0;
   const video = youtubeId(p.video_url);
@@ -94,6 +94,16 @@ export default async function ProductPage({ params }: Props) {
                 {settings.phone && <a href={telHref(settings.phone)} className="flex items-center gap-2 hover:underline"><Phone className="size-4" aria-hidden /> {formatPhone(settings.phone)}</a>}
                 {settings.telegram_url && <a href={settings.telegram_url} target="_blank" rel="noreferrer" className="flex items-center gap-2 hover:underline"><Send className="size-4" aria-hidden /> Telegramda so'rash</a>}
               </div>
+              {/* where to come and see it: each town opens directions */}
+              {stores.length > 0 && (
+                <p className="mt-3 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-sm">
+                  <MapPin className="size-4 flex-none" aria-hidden /> <b>Do'kondan olib ketish:</b>
+                  {stores.map((s, i) => (
+                    <span key={s.id}>{i > 0 && <span className="text-muted" aria-hidden>· </span>}<a href={mapHref(s)} target="_blank" rel="noreferrer" className="underline decoration-line underline-offset-4 hover:decoration-ink">{town(s)}</a></span>
+                  ))}
+                  <Link href="/contact#stores" className="ml-1 text-muted hover:text-ink hover:underline">Manzillar ›</Link>
+                </p>
+              )}
               {/* only facts the shop states: the product's own warranty, delivery to the regions, its service centre */}
               <ul className={`mt-5 grid gap-2 border-t border-line pt-5 text-center text-xs leading-tight ${p.warranty ? "grid-cols-3" : "grid-cols-2"}`}>
                 {p.warranty && <li className="rounded-xl bg-stage p-3"><ShieldCheck className="mx-auto mb-1.5 size-5" aria-hidden /><b className="block text-sm">{p.warranty}</b>kafolat</li>}

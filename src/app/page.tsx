@@ -1,4 +1,4 @@
-import { ArrowRight, ChevronDown, ChevronRight, CircuitBoard, Cpu, Fan, Gpu, HandCoins, HardDrive, MemoryStick, PcCase, Phone, Send, ShieldCheck, Truck, Wrench, Zap } from "lucide-react";
+import { ArrowRight, ChevronDown, ChevronRight, CircuitBoard, Cpu, Fan, Gpu, HardDrive, MemoryStick, PcCase, Phone, Send, Wrench, Zap } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { BannerSlider } from "@/components/banner-slider";
@@ -6,24 +6,17 @@ import { NewsCards } from "@/components/news-cards";
 import { ProductRail } from "@/components/product-card";
 import { ICONS, ServiceCards } from "@/components/service-cards";
 import { Section } from "@/components/section";
+import { StoreCards } from "@/components/store-cards";
 import { type ServiceGroup, getBanners, getBrands, getCategories, getFaqs, getNews, getProducts, getServices, getSettings, getStores, mediaUrl } from "@/lib/api";
 import { telHref } from "@/lib/format";
 import { jsonLd, storesLd } from "@/lib/jsonld";
 
-// only promises the shop already makes: the warranty (Instagram bio), delivery (FAQ), paying on receipt (checkout), its service centre
-const PROMISES = [
-  { icon: ShieldCheck, title: "2 yilgacha kafolat", text: "Mahsulotga qarab" },
-  { icon: Truck, title: "Yetkazib berish", text: "Barcha viloyatlarga" },
-  { icon: HandCoins, title: "Olganda to'lov", text: "Oldindan to'lov yo'q" },
-  { icon: Wrench, title: "O'z servis markazimiz", text: "Ta'mir va diagnostika" },
-];
-
-// the "build me a PC" block: the parts, each opening its catalog section (by our category name)
+// the "build me a PC" block: the parts, each opening its catalog section (by our category name; a list when staff use another name)
 const PARTS = [
   { icon: Cpu, name: "Protsessorlar", label: "Protsessor" }, { icon: Gpu, name: "Videokartalar", label: "Videokarta" },
   { icon: CircuitBoard, name: "Platalar", label: "Plata" }, { icon: MemoryStick, name: "Operativ xotira (RAM)", label: "Operativ xotira" },
   { icon: HardDrive, name: "SSD va disklar", label: "SSD va disk" }, { icon: PcCase, name: "Korpuslar", label: "Korpus" },
-  { icon: Zap, name: "Quvvat bloklari", label: "Quvvat bloki" }, { icon: Fan, name: "Kulerlar va sovutish", label: "Sovutish" },
+  { icon: Zap, name: ["Quvvat bloklari", "Blok pitaniya"], label: "Quvvat bloki" }, { icon: Fan, name: "Kulerlar va sovutish", label: "Sovutish" },
 ];
 const BUILD_STEPS = ["Byudjet va maqsadni aytasiz: o'yin, ofis, montaj yoki dizayn", "Usta qismlarni tanlab, narxini aytadi", "Yig'amiz va Windows o'rnatib beramiz"];
 
@@ -79,18 +72,6 @@ export default async function HomePage() {
           </div>
         )}
         {tiles.length > 0 && <div className="grid grid-cols-2 gap-3 lg:flex lg:flex-col lg:gap-4">{tiles.map((g) => <HeroTile key={g.id} group={g} />)}</div>}
-      </section>
-
-      {/* the promises close the hero: the same dark surface, so they read as one block with the slider and tiles */}
-      <section aria-label="Afzalliklar" className="wrap mt-3 lg:mt-4">
-        <ul className="band-dark grid grid-cols-2 gap-px overflow-hidden rounded-xl bg-white/10 lg:grid-cols-4">
-          {PROMISES.map(({ icon: Icon, title, text }) => (
-            <li key={title} className="flex flex-col items-start gap-2 bg-ink px-4 py-4 sm:flex-row sm:items-center sm:gap-3 lg:px-6 lg:py-5">
-              <Icon className="size-6 flex-none text-teal" strokeWidth={1.75} aria-hidden />
-              <span className="text-sm leading-tight"><span className="block font-semibold text-white">{title}</span><span className="text-white/60">{text}</span></span>
-            </li>
-          ))}
-        </ul>
       </section>
 
       {tops.length > 0 && (
@@ -149,7 +130,7 @@ export default async function HomePage() {
             <p className="display mt-2 text-lg lg:text-xl">Yoki qismlarni o'zingiz tanlang</p>
             <ul className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
               {PARTS.map(({ icon: Icon, name, label }) => {
-                const c = categories.find((x) => x.name === name);
+                const c = categories.find((x) => [name].flat().includes(x.name));
                 const body = (
                   <>
                     <span className="grid size-11 place-items-center rounded-lg bg-teal/10 text-teal transition-colors group-hover:bg-teal group-hover:text-ink">
@@ -160,7 +141,7 @@ export default async function HomePage() {
                   </>
                 );
                 return (
-                  <li key={name}>
+                  <li key={label}>
                     {c && c.products > 0
                       ? <Link href={`/catalog/${c.slug}`} className="group flex h-full flex-col rounded-xl border border-white/10 bg-ink-soft/80 p-4 backdrop-blur-sm transition-colors hover:border-teal/60">{body}</Link>
                       : <span className="flex h-full flex-col rounded-xl border border-white/10 bg-ink-soft/80 p-4 opacity-50">{body}</span>}
@@ -207,6 +188,12 @@ export default async function HomePage() {
               </li>
             ))}
           </ul>
+        </Section>
+      )}
+
+      {stores.length > 0 && (
+        <Section title={stores.length > 1 ? "Do'konlarimiz" : "Do'konimiz"} eyebrow="Bizga keling" link={{ href: "/contact#stores", label: "Xaritada" }}>
+          <StoreCards stores={stores} />
         </Section>
       )}
 

@@ -38,7 +38,7 @@ export default async function ContactPage() {
         <Way href="/service#request" icon={<Wrench />} title="Ta'mir yoki kamera" text="So'rov qoldiring, usta qo'ng'iroq qiladi" />
       </div>
 
-      <h2 className="mt-12 mb-5 text-xl lg:text-[1.75rem]">{stores.length > 1 ? "Do'konlarimiz" : "Do'konimiz"}</h2>
+      <h2 id="stores" className="mt-12 mb-5 text-xl lg:text-[1.75rem]">{stores.length > 1 ? "Do'konlarimiz" : "Do'konimiz"}</h2>
       <div className={`grid gap-4 ${stores.length > 1 ? "lg:grid-cols-2" : ""}`}>
         {stores.map((s) => (
           <section key={s.id} className={`overflow-hidden rounded-2xl border border-line ${stores.length > 1 ? "" : "lg:grid lg:grid-cols-[24rem_1fr]"}`}>

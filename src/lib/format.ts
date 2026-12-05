@@ -14,5 +14,9 @@ export const mapHref = (s: { latitude: string | null; longitude: string | null; 
     ? `https://yandex.uz/maps/?pt=${s.longitude},${s.latitude}&z=16&l=map`
     : `https://yandex.uz/maps/?text=${encodeURIComponent(s.address)}`;
 
+// "Marg'ilon shahar, Turkiston 72" → "Marg'ilon": the town customers know a shop by; the shop's name without one
+export const town = (s: { name: string; address: string }) =>
+  s.address.includes(",") ? s.address.split(",")[0].replace(/\s+(shahri|shahar|sh\.|tumani)$/i, "").trim() : s.name;
+
 // "2026-11-17T09:30:00+00:00" → "17.11.2026" (Tashkent time)
 export const date = (iso: string) => new Date(iso).toLocaleDateString("ru-RU", { timeZone: "Asia/Tashkent" });

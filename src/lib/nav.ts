@@ -3,5 +3,6 @@ export const NAV = [
   { href: "/catalog", label: "Katalog" },
   { href: "/service", label: "Servis va ta'mirlash" },
   { href: "/news", label: "Yangiliklar" },
-  { href: "/contact", label: "Do'konlar va aloqa" },
+  { href: "/contact#stores", label: "Do'konlarimiz" },
+  { href: "/contact", label: "Aloqa" },
 ];
