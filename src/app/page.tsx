@@ -103,6 +103,12 @@ export default async function HomePage() {
         </Section>
       )}
 
+      {(top.items.length > 0 || newest.items.length > 0) && (
+        <Section title="Top mahsulotlar" eyebrow="Tanlangan" link={{ href: "/catalog", label: "Barchasi" }}>
+          <ProductRail products={top.items.length ? top.items : newest.items} label="Top mahsulotlar" />
+        </Section>
+      )}
+
       {/* cameras: sold and installed by the shop, where its margin is */}
       <section id="cameras" className="wrap mt-14 lg:mt-20">
         <div className="card grid overflow-hidden lg:grid-cols-[5fr_6fr]">
@@ -146,12 +152,6 @@ export default async function HomePage() {
       {cameras.items.length > 0 && (
         <Section title="IP kameralar" eyebrow="Kameralar" link={{ href: "/catalog/ip-kameralar", label: "Barchasi" }}>
           <ProductRail products={cameras.items} label="IP kameralar" />
-        </Section>
-      )}
-
-      {(top.items.length > 0 || newest.items.length > 0) && (
-        <Section title="Top mahsulotlar" eyebrow="Tanlangan" link={{ href: "/catalog", label: "Barchasi" }}>
-          <ProductRail products={top.items.length ? top.items : newest.items} label="Top mahsulotlar" />
         </Section>
       )}
 
@@ -247,7 +247,7 @@ export default async function HomePage() {
       )}
 
       {stores.length > 0 && (
-        <Section title={stores.length > 1 ? "Do'konlarimiz" : "Do'konimiz"} eyebrow="Bizga keling" link={{ href: "/contact#stores", label: "Xaritada" }}>
+        <Section title={stores.length > 1 ? "Do'konlarimiz" : "Do'konimiz"} eyebrow="Bizning manzillar" link={{ href: "/contact#stores", label: "Xaritada" }}>
           <StoreCards stores={stores} />
         </Section>
       )}
