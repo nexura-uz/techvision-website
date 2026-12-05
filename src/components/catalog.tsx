@@ -49,7 +49,7 @@ export async function Catalog({ searchParams, category, sections, path }: {
   const priceMin = digits(one(searchParams.price_min));
   const priceMax = digits(one(searchParams.price_max));
   const inStock = one(searchParams.in_stock) === "1";
-  const specs = all(searchParams.spec).filter((s) => s.includes(":")).slice(0, 30); // "Ruxsat:4 Mp"
+  const specs = all(searchParams.spec).filter((s) => s.includes(":")).slice(0, 30); // "Tasvir aniqligi:4 Mp"
   const sort = SORTS.some(([key]) => key === one(searchParams.sort)) ? one(searchParams.sort) : "new";
   const page = Math.max(Number(one(searchParams.page)) || 1, 1);
 

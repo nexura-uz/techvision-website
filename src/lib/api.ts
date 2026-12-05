@@ -42,7 +42,7 @@ export type ProductList = { total: number; page: number; page_size: number; item
 export const getBrands = (category?: string) => api<Brand[]>(category ? `/brands?category=${encodeURIComponent(category)}` : "/brands");
 export const getProducts = (query: string) => api<ProductList>(`/products?${query}`);
 
-// a category's spec filters (cameras: Ruxsat, Shakli...); [] when the API is older than this route, so the page still works
+// a category's spec filters (cameras: Tasvir aniqligi, Shakli...); [] when the API is older than this route, so the page still works
 export type SpecFilter = { name: string; values: { value: string; products: number }[] };
 export const getFilters = async (category: string): Promise<SpecFilter[]> => {
   const response = await fetch(`${API_URL}/filters?category=${encodeURIComponent(category)}`, { next: { revalidate: 60, tags: ["api"] } });
