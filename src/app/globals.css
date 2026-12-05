@@ -233,3 +233,6 @@ html[data-loading] [data-results] {
 @keyframes rec-blink { 50% { opacity: 0.15; } }
 .rec-dot { animation: rec-blink 1.2s steps(1, end) infinite; }
 @media (prefers-reduced-motion: reduce) { .rec-dot { animation: none; } }
+
+/* on dark bands the focus ring is the logo teal: the near-black one disappears there (the hero) */
+:is(.band-dark, .bg-ink) :focus-visible { outline-color: var(--color-teal); }

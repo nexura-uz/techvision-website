@@ -62,7 +62,7 @@ export function LiveHero({ products }: { products: ProductCard[] }) {
         <div ref={strip} onScroll={(e) => setCurrent(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth))}
           className="flex snap-x snap-mandatory overflow-x-auto rounded-xl [scrollbar-width:none]" aria-roledescription="karusel" aria-label="Tanlangan mahsulotlar">
           {products.map((p, i) => (
-            <Link key={p.id} href={`/product/${p.slug}`} aria-label={`${p.name}${p.price_som !== null ? `, ${som(p.price_som)}` : ""}`}
+            <Link key={p.id} href={`/product/${p.slug}`} tabIndex={i === current ? undefined : -1}
               className="group block w-full flex-none snap-start">
               {/* the picture, framed by the camera's corner marks */}
               <span className="relative block aspect-[4/3] bg-white sm:aspect-[16/10]">
