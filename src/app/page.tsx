@@ -157,38 +157,38 @@ export default async function HomePage() {
 
       {withLogos.length > 0 && (
         <Section title="Brendlar">
-          <ul className="grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 2xl:grid-cols-12">
-            {withLogos.map((b) => (
+          {/* the names themselves, biggest first: logos came in too small and faint to read */}
+          <ul className="flex flex-wrap items-baseline gap-x-6 gap-y-2.5 lg:gap-x-9 lg:gap-y-4">
+            {[...withLogos].sort((a, b) => b.products - a.products).map((b) => (
               <li key={b.id}>
-                <Link href={`/catalog?brand=${b.slug}`} title={b.name} className="card card-link group relative flex aspect-[3/2] items-center justify-center text-sm font-semibold">
-                  {b.logo ? <Image src={mediaUrl(b.logo)} alt={b.name} fill sizes="(min-width: 1024px) 10vw, 30vw" className="object-contain p-4 opacity-70 grayscale transition duration-300 group-hover:opacity-100 group-hover:grayscale-0" /> : b.name}
-                </Link>
+                <Link href={`/catalog?brand=${b.slug}`} title={`${b.products} ta mahsulot`} className="display text-lg text-ink/60 transition-colors hover:text-ink lg:text-2xl">{b.name}</Link>
               </li>
             ))}
           </ul>
         </Section>
       )}
 
-      {stores.length > 0 && (
-        <Section title={stores.length > 1 ? "Do'konlarimiz" : "Do'konimiz"} link={{ href: "/contact#stores", label: "Xaritada" }}>
-          <StoreCards stores={stores} />
+      {news.length > 0 && (
+        <Section title="Do'kondan xabarlar" link={{ href: "/news", label: "Barchasi" }}>
+          <NewsCards news={news.slice(0, 3)} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" />
         </Section>
       )}
 
-      {(news.length > 0 || faqs.length > 0) && (
-        <div className="wrap mt-14 grid gap-12 lg:mt-20 xl:grid-cols-2 xl:gap-10">
-          {news.length > 0 && (
+      {/* the shops, and beside them on wide screens the questions people ask before coming */}
+      {(stores.length > 0 || faqs.length > 0) && (
+        <div className={`wrap mt-14 grid gap-12 lg:mt-20 ${stores.length > 0 && faqs.length > 0 ? "xl:grid-cols-2 xl:gap-10" : ""}`}>
+          {stores.length > 0 && (
             <section>
-              <div className="mb-4 flex items-end justify-between lg:mb-6">
-                <h2 className="text-xl lg:text-[1.75rem]">Do'kondan xabarlar</h2>
-                <Link href="/news" className="flex items-center gap-0.5 text-sm font-semibold text-teal-deep hover:underline">Barchasi <ChevronRight className="size-4" aria-hidden /></Link>
+              <div className="mb-4 flex items-end justify-between gap-4 lg:mb-6">
+                <h2 className="text-xl lg:text-[1.75rem]">{stores.length > 1 ? "Do'konlarimiz" : "Do'konimiz"}</h2>
+                <Link href="/contact#stores" className="flex items-center gap-0.5 text-sm font-semibold whitespace-nowrap text-teal-deep hover:underline">Xaritada <ChevronRight className="size-4" aria-hidden /></Link>
               </div>
-              <NewsCards news={news.slice(0, 2)} className="grid gap-4 sm:grid-cols-2" />
+              <StoreCards stores={stores} narrow={faqs.length > 0} />
             </section>
           )}
           {faqs.length > 0 && (
             <section id="faq">
-              <div className="mb-4 lg:mb-6"><h2 className="text-xl lg:text-[1.75rem]">Ko'p so'raladigan savollar</h2></div>
+              <h2 className="mb-4 text-xl lg:mb-6 lg:text-[1.75rem]">Ko'p so'raladigan savollar</h2>
               <div className="card divide-y divide-line">
                 {faqs.map((f) => (
                   <details key={f.id} className="group">

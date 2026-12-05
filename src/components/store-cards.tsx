@@ -4,9 +4,9 @@ import { type Store, mediaUrl } from "@/lib/api";
 import { formatPhone, mapHref, telHref, town } from "@/lib/format";
 
 /** Compact shop cards for the homepage: town, address, hours, phones, directions and a call. The maps stay on /contact. */
-export function StoreCards({ stores }: { stores: Store[] }) {
+export function StoreCards({ stores, narrow = false }: { stores: Store[]; narrow?: boolean }) {
   return (
-    <ul className={`grid gap-4 ${stores.length > 1 ? "md:grid-cols-2" : "max-w-xl"} xl:grid-cols-3`}>
+    <ul className={narrow ? "grid gap-4 sm:grid-cols-2" : `grid gap-4 ${stores.length > 1 ? "md:grid-cols-2" : "max-w-xl"} xl:grid-cols-3`}>
       {stores.map((s) => (
         <li key={s.id} className="card flex flex-col gap-2.5 p-5 text-sm [&_p_svg]:mt-0.5 [&_p_svg]:size-4 [&_p_svg]:flex-none [&_p_svg]:text-muted">
           <div className="mb-1 flex items-center gap-3">
