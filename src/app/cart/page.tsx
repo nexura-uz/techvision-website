@@ -43,7 +43,7 @@ export default async function CartPage({ searchParams }: Props) {
             <h1 className="mt-5 text-2xl lg:text-3xl">Buyurtma #{order} qabul qilindi</h1>
             {total && /^\d+$/.test(total) && <p className="mt-2 text-lg">Jami: <b>{som(Number(total))}</b></p>}
             <ol className="mx-auto mt-8 grid max-w-sm gap-3 text-left">
-              {["Xodimimiz qo'ng'iroq qilib, buyurtmani tasdiqlaydi.", "Olib ketish yoki yetkazib berish vaqtini kelishamiz.", "To'lov mahsulotni olganingizda."].map((t, i) => (
+              {["Xodimimiz qo'ng'iroq qilib, buyurtmani tasdiqlaydi.", "Olib ketish yoki yetkazib berish vaqtini kelishamiz.", "To'lovni qo'ng'iroqda kelishamiz."].map((t, i) => (
                 <li key={t} className="flex items-start gap-3"><span className="flex size-7 flex-none items-center justify-center rounded-full bg-ink text-sm font-bold text-teal">{i + 1}</span><span className="pt-0.5">{t}</span></li>
               ))}
             </ol>
